@@ -7,10 +7,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="travel">
-<meta name="theme-color" content="#04170f">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="icon" href="/icon-192.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2">
 <title>travel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -108,6 +109,41 @@ header.top{position:sticky;top:0;z-index:20;background:#050907;color:#fff;displa
 .banner .bg .art.tall,.cover .cart .art{}
 #home .sart svg{position:static;transform:none;width:100%;height:100%}
 
+
+/* page color */
+.pl{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-right:4px}
+.pc{width:30px;height:30px;border-radius:99px;border:1px solid rgba(0,0,0,.15);position:relative;overflow:hidden;cursor:pointer;flex:none}
+.pc.on{outline:2px solid var(--ink);outline-offset:2px}
+.pc.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+body.pgdark .wrap>.bar,body.pgdark .big .pct{color:#fff}
+body.pgdark .wrap>.bar .cm{color:rgba(255,255,255,.75)}
+body.pgdark .empty{color:rgba(255,255,255,.8);border-color:rgba(255,255,255,.35)}
+body.pgset .card,body.pgset .grp{box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 30px rgba(0,0,0,.12)}
+
+/* to do — new archive */
+.todo{margin-top:22px;color:var(--ink);font-family:'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif}
+body.pgdark .todo{color:#fff}
+.tdadd{width:100%;background:none;border:0;border-bottom:2px solid currentColor;color:inherit;font:800 clamp(24px,4.4vw,40px)/1.1 'Inter Tight','Helvetica Neue',Helvetica,sans-serif;letter-spacing:-.02em;padding:10px 0 12px;outline:none;text-transform:none}
+.tdadd::placeholder{color:currentColor;opacity:.55}
+.tdr{display:flex;gap:14px;align-items:flex-start;padding:18px 0;border-bottom:1px solid currentColor;border-color:rgba(127,127,127,.25)}
+body.pgdark .tdr{border-color:rgba(255,255,255,.28)}
+.tck{width:30px;height:30px;border-radius:99px;border:2px solid var(--ink);color:transparent;flex:none;margin-top:5px;font-weight:900;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center}
+.tck.on{background:var(--ink);color:var(--bg)}
+body.pgdark .tck{border-color:#fff}
+body.pgdark .tck.on{background:#fff;color:#064fb8}
+.todo .pill{color:var(--ink)}
+.tdm{flex:1;min-width:0}
+.tdt{font:800 clamp(24px,4.4vw,40px)/1.08 'Inter Tight','Helvetica Neue',Helvetica,sans-serif!important;letter-spacing:-.02em;color:inherit;height:auto;text-transform:none}
+.tdmeta{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;font-weight:700;font-size:clamp(16px,2.6vw,22px);letter-spacing:-.01em}
+.tdf{position:relative;opacity:.82;cursor:pointer;color:inherit;font:inherit}
+.tdf:hover{opacity:1}
+.tdf select,.tdf input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.tdf.od{opacity:1;text-decoration:underline;text-underline-offset:4px}
+.tdr.done{opacity:.5}
+.tdr.done .tdt{text-decoration:line-through;text-decoration-thickness:3px}
+.tdr .x{color:inherit;font-size:24px;margin-top:6px}
+.tdh{display:flex;justify-content:space-between;align-items:center;margin:40px 0 4px;font:800 clamp(20px,3vw,28px) 'Inter Tight',sans-serif;letter-spacing:-.02em}
+.tdempty{font:800 clamp(24px,4.4vw,40px)/1.1 'Inter Tight',sans-serif;letter-spacing:-.02em;opacity:.55;padding:24px 0}
 
 /* bars + pills */
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 14px}
@@ -232,7 +268,7 @@ body.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92)
 <div id="toast"></div>
 <div class="grain"></div>
 <script>
-const BUILD='dec 6 · 17:27';
+const BUILD='dec 6 · 17:35';
 const KEY='travel_state_v1',TK='travel_token',THK='travel_theme';
 const $=s=>document.querySelector(s);
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -248,10 +284,12 @@ const PAGES=[
  {id:'spots',n:'04',t:'shoot spots',s:'redtree'},
  {id:'tips',n:'05',t:'tips',s:'matcha'},
  {id:'ess',n:'06',t:'essentials',s:'cyanotype'},
+ {id:'todo',n:'07',t:'to do',s:'paper'},
 ];
 const P=id=>PAGES.find(p=>p.id===id);
 const TEX=[['earth',0],['topo',0],['redtree',0],['sea',0],['pine',0],['disco',0],['matcha',0],['daisies',0],['rock',0],['wing',1],['lily',1],['pineapple',1],['cyanotype',1],['static',0],['collage',0],['spiral',0],['crt',0],['redglobe',0],['chain',1],['liquid',1]];
 const TEXS={};TEX.forEach(([k,l])=>TEXS[k]={bg:`#111 url(tex/${k}.jpg) center/cover`,sm:`#111 url(tex/s/${k}.jpg) center/cover`,lt:l,tex:1});
+TEXS.paper={bg:'#064fb8 url(tex/paper.jpg) center/cover',sm:'#064fb8 url(tex/s/paper.jpg) center/cover',lt:0,tex:1};
 const BSTY={...TEXS,
  lagoon:{bg:'linear-gradient(120deg,#0b3d2a 0%,#1fae6b 38%,#1f3fd1 72%,#0d1a5c 100%)'},
  forest:{bg:'radial-gradient(circle at 22% 28%,#2fd18a 0,#0f5c3a 38%,#04170f 78%)'},
@@ -299,8 +337,8 @@ const SEED_ESS=[
  ['carry-on comfort',['neck pillow','eye mask','water bottle (empty for security)','snacks','hoodie','pen for customs forms']],
  ['before i leave',['check in online','unplug + lock up','take out the trash','share itinerary with someone']],
 ];
-function seed(){return{v:1,updated:0,places:[],spots:[],tips:SEED_TIPS.map(([cat,t])=>({id:uid(),cat,t,star:false})),tipCats:[...TIPCATS],ess:SEED_ESS.map(([n,it])=>({id:uid(),n,items:it.map(t=>({id:uid(),t,c:false}))})),banners:{}}}
-function norm(d){const s=seed();if(!d||typeof d!=='object')return s;return{...s,...d,places:Array.isArray(d.places)?d.places:[],spots:Array.isArray(d.spots)?d.spots:[],tips:Array.isArray(d.tips)?d.tips:s.tips,tipCats:Array.isArray(d.tipCats)&&d.tipCats.length?d.tipCats:s.tipCats,ess:Array.isArray(d.ess)?d.ess:s.ess,banners:d.banners&&typeof d.banners==='object'?d.banners:{}}}
+function seed(){return{v:1,updated:0,places:[],spots:[],tips:SEED_TIPS.map(([cat,t])=>({id:uid(),cat,t,star:false})),tipCats:[...TIPCATS],ess:SEED_ESS.map(([n,it])=>({id:uid(),n,items:it.map(t=>({id:uid(),t,c:false}))})),banners:{},todos:[],pagebg:{}}}
+function norm(d){const s=seed();if(!d||typeof d!=='object')return s;return{...s,...d,places:Array.isArray(d.places)?d.places:[],spots:Array.isArray(d.spots)?d.spots:[],tips:Array.isArray(d.tips)?d.tips:s.tips,tipCats:Array.isArray(d.tipCats)&&d.tipCats.length?d.tipCats:s.tipCats,ess:Array.isArray(d.ess)?d.ess:s.ess,banners:d.banners&&typeof d.banners==='object'?d.banners:{},todos:Array.isArray(d.todos)?d.todos:[],pagebg:d.pagebg&&typeof d.pagebg==='object'?d.pagebg:{}}}
 
 /* ---------- storage ---------- */
 const cacheKey=()=>MODE==='cloud'?KEY+':'+USER:KEY;
@@ -338,11 +376,11 @@ function buildHome(){
  setInterval(()=>{if(VIEW!=='home')return;const sc=$('#home').querySelectorAll('.scene');sc[SC].classList.remove('on');SC=(SC+1)%sc.length;if(!sc[SC].style.background)sc[SC].style.background=SCENES[SC].bg;sc[SC].classList.add('on');const nx=(SC+1)%sc.length;if(!sc[nx].style.background)sc[nx].style.background=SCENES[nx].bg;$('#home').classList.toggle('light',!!SCENES[SC].l);$('#home').dataset.sc=SCENES[SC].k},5200);
  const tick=()=>{const c=$('#clock');if(c)c.textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}).toLowerCase()};tick();setInterval(tick,15000);
 }
-function homeInfo(){const b=S.places.filter(p=>p.status==='been').length,w=S.places.length-b;const c=$('#hcount');if(c)c.innerHTML=`${b} been<br>${w} to go`}
+function homeInfo(){const b=S.places.filter(p=>p.status==='been').length,w=S.places.length-b,td=S.todos.filter(t=>!t.c).length;const c=$('#hcount');if(c)c.innerHTML=`${b} been · ${w} to go<br>${td} to do`}
 
 /* ---------- render ---------- */
 function render(){
- document.body.classList.toggle('dark',THEME==='dark');
+ document.body.classList.toggle('dark',THEME==='dark');applyPageBg();
  if(VIEW==='home'){if(MAP){MAPVIEW={c:MAP.getCenter(),z:MAP.getZoom()};MAP.remove();MAP=null}$('#app').innerHTML='';$('#home').classList.add('on');homeInfo();return}
  $('#home').classList.remove('on');
  const a=document.activeElement,fid=a&&a.id,ss=a&&a.selectionStart,se=a&&a.selectionEnd;
@@ -353,16 +391,23 @@ function render(){
  if(fid){const n=document.getElementById(fid);if(n&&n!==document.activeElement){n.focus({preventScroll:true});try{if(ss!=null)n.setSelectionRange(ss,se)}catch(e){}}}
  if(p.id==='map')mountMap();
 }
+const PBG=[['#ffffff','white'],['#f3efe6','cream'],['paper','blue paper'],['#1f5ad6','klein'],['#1f3fd1','cobalt'],['#0d1a5c','navy'],['#0f3d26','forest'],['#8db04a','matcha'],['#dff5e8','mint'],['#cfe0ff','sky'],['#d8352f','red'],['#0a0a0a','black']];
+function pageBg(id){const v=(S.pagebg||{})[id];return v||(id==='todo'?'paper':'')}
+function lum(h){const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return 1;const n=parseInt(m[1],16),r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255;return .2126*r+.7152*g+.0722*b}
+function applyPageBg(){const v=VIEW==='home'?'':pageBg(VIEW),el=[document.documentElement,document.body];
+ const css=!v?'':v==='paper'?'#064fb8 url(tex/paper.jpg) center top/1430px auto repeat':v;el.forEach(e=>e.style.background=css);
+ document.body.classList.toggle('pgdark',!!v&&(v==='paper'||lum(v)<.45));document.body.classList.toggle('pgset',!!v)}
 function autosize(root=document){root.querySelectorAll('.itx').forEach(t=>{t.style.height='0';t.style.height=t.scrollHeight+'px'})}
 function header(p){return`<header class="top"><div class="ptitle"><b>${p.n}</b>${p.t}</div><div class="logo" data-act="home">travel</div><div class="hr"><button class="ib" data-act="theme">${THEME==='dark'?'light':'dark'}</button><button class="ib" data-act="menu">pages</button></div>${MENU?menuHtml():''}</header>`}
 function menuHtml(){return`<div class="menu">${PAGES.map(p=>`<button class="${VIEW===p.id?'on':''}" data-act="go" data-p="${p.id}"><b>${p.n}</b>${p.t}</button>`).join('')}<div class="sep"></div><button data-act="home">home</button><button data-act="theme">${THEME==='dark'?'light mode':'dark mode'}</button><button data-act="backup">download backup</button><label>restore backup<input type="file" accept=".json,application/json" hidden data-ch="restore"></label>${MODE==='cloud'?'<button data-act="signout">sign out</button>':''}<div class="ver">version ${BUILD}<br>${MODE==='cloud'?esc(USER):'on this device'}</div></div>`}
 function banner(p,tags){
  const b=S.banners[p.id]||{},key=BSTY[b.s]?b.s:p.s,st=BSTY[key],lt=st.lt&&!b.photo,i=PAGES.indexOf(p)+1;
  return`<section class="banner ${lt?'lt':''}">${b.photo?`<div class="bp" style="background-image:url('${esc(b.photo)}')"></div>`:''}<div class="bg ${b.photo?'over':''}" style="background:${st.bg}"></div>${b.photo||st.tex?`<div class="shade ${lt?'lts':''}"></div>`:''}
- <div class="blabel">travel · ${String(i).padStart(2,'0')} / 06</div><button class="bedit" data-act="bedit" data-p="${p.id}">${BED===p.id?'done':'edit'}</button>
+ <div class="blabel">travel · ${String(i).padStart(2,'0')} / ${String(PAGES.length).padStart(2,'0')}</div><button class="bedit" data-act="bedit" data-p="${p.id}">${BED===p.id?'done':'edit'}</button>
  <div><div class="btitle">${p.t}</div><div class="btags">${tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div></div></section>${BED===p.id?bpanel(p,b,key):''}`}
 function bpanel(p,b,key){return`<div class="bpanel"><div class="sws">${Object.keys(BSTY).map(k=>`<button class="sw ${key===k?'on':''}" data-act="bsty" data-p="${p.id}" data-s="${k}"><i style="background:${BSTY[k].sm||BSTY[k].bg}"></i>${k}</button>`).join('')}</div>
- <div class="row wr"><label class="btn ghost">upload photo<input type="file" accept="image/*" hidden data-ch="bphoto" data-p="${p.id}"></label><input class="search" style="max-width:260px" id="bl-${p.id}" placeholder="or paste an image link"><button class="btn ghost" data-act="blink" data-p="${p.id}">use link</button>${b.photo?`<button class="btn danger" data-act="bphotox" data-p="${p.id}">remove photo</button>`:''}</div></div>`}
+ <div class="row wr"><label class="btn ghost">upload photo<input type="file" accept="image/*" hidden data-ch="bphoto" data-p="${p.id}"></label><input class="search" style="max-width:260px" id="bl-${p.id}" placeholder="or paste an image link"><button class="btn ghost" data-act="blink" data-p="${p.id}">use link</button>${b.photo?`<button class="btn danger" data-act="bphotox" data-p="${p.id}">remove photo</button>`:''}</div>
+ <div class="row wr"><span class="pl">page color</span>${PBG.map(([c,n])=>`<button class="pc ${pageBg(p.id)===c||(!pageBg(p.id)&&c==='#ffffff')?'on':''}" title="${n}" data-act="pbg" data-p="${p.id}" data-c="${c}" style="background:${c==='paper'?TEXS.paper.sm:c}"></button>`).join('')}<label class="pc pick" title="pick a color" style="background:${/^#/.test(pageBg(p.id))?pageBg(p.id):'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"><input type="color" value="${/^#/.test(pageBg(p.id))?pageBg(p.id):'#1f5ad6'}" data-ch="pbgpick" data-p="${p.id}"></label>${(S.pagebg||{})[p.id]?`<button class="pill" data-act="pbgx" data-p="${p.id}">reset</button>`:''}</div></div>`}
 const match=(x,q)=>!q||JSON.stringify([x.name,x.country,x.area,x.why,x.notes,x.faves,x.ideas,x.continent]).toLowerCase().includes(q.toLowerCase());
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 const FALL=TEX.map(t=>t[0]);
@@ -424,6 +469,17 @@ PG.ess=()=>{
  <div class="groups">${S.ess.map(g=>{const d=g.items.filter(i=>i.c).length,gp=g.items.length?d/g.items.length*100:0;return`<div class="grp"><div class="gh"><input class="gname" id="gn-${g.id}" value="${esc(g.n)}" data-in="gname" data-id="${g.id}"><span class="gc">${d}/${g.items.length}</span><button class="x" data-act="gx" data-id="${g.id}">×</button></div><div class="prog gp"><i style="width:${gp}%"></i></div>
  ${g.items.map(i=>`<div class="it ${i.c?'done':''}"><button class="ck ${i.c?'on':''}" data-act="ck" data-g="${g.id}" data-id="${i.id}">✓</button><textarea class="itx" rows="1" id="ei-${i.id}" data-in="item" data-g="${g.id}" data-id="${i.id}">${esc(i.t)}</textarea><button class="x" data-act="ix" data-g="${g.id}" data-id="${i.id}">×</button></div>`).join('')}
  <input class="addi" id="add-${g.id}" placeholder="+ add" data-key="eadd" data-g="${g.id}"></div>`}).join('')}</div>`;
+};
+
+const dueTxt=d=>{if(!d)return'';const t=new Date(d+'T00:00'),n=new Date();n.setHours(0,0,0,0);const k=Math.round((t-n)/864e5);const s=t.toLocaleDateString('en-US',{month:'short',day:'numeric'}).toLowerCase();return k<0?`${s} · overdue`:k===0?`${s} · today`:k===1?`${s} · tomorrow`:k<8?`${s} · in ${k} days`:s};
+PG.todo=()=>{
+ const open=S.todos.filter(t=>!t.c).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||(a.created||0)-(b.created||0)),done=S.todos.filter(t=>t.c).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+ const n=new Date();n.setHours(0,0,0,0);const wk=open.filter(t=>t.due&&(new Date(t.due+'T00:00')-n)/864e5<7).length;
+ const row=t=>{const pl=S.places.find(p=>p.id===t.placeId);return`<div class="tdr ${t.c?'done':''}"><button class="tck ${t.c?'on':''}" data-act="todock" data-id="${t.id}">✓</button><div class="tdm"><textarea class="itx tdt" rows="1" id="td-${t.id}" data-in="todo" data-id="${t.id}">${esc(t.t)}</textarea>
+ <div class="tdmeta"><label class="tdf">${pl?esc(pl.name):'+ trip'}<select data-ch="todoplace" data-id="${t.id}"><option value="">no trip</option>${S.places.map(p=>`<option value="${p.id}" ${p.id===t.placeId?'selected':''}>${esc(p.name||'untitled')}</option>`).join('')}</select></label><label class="tdf ${t.due&&!t.c&&new Date(t.due+'T00:00')<n?'od':''}">${t.due?dueTxt(t.due):'+ date'}<input type="date" value="${esc(t.due||'')}" data-ch="tododue" data-id="${t.id}"></label>${t.due?`<button class="tdf" data-act="tododuex" data-id="${t.id}">×</button>`:''}</div></div><button class="x" data-act="todox" data-id="${t.id}">×</button></div>`};
+ return banner(P('todo'),[`${open.length} to do`,`${wk} this week`,`${done.length} done`])+`<div class="todo"><input class="tdadd" id="todo-add" placeholder="+ add a to do" data-key="todoadd" autocomplete="off">
+ ${open.length?open.map(row).join(''):'<div class="tdempty">all clear</div>'}
+ ${done.length?`<div class="tdh"><span>done</span><button class="pill" data-act="todoclr">clear done</button></div>${done.map(row).join('')}`:''}</div>`;
 };
 
 /* ---------- map ---------- */
@@ -556,6 +612,12 @@ const ACT={
  gx(el){const g=S.ess.find(x=>x.id===el.dataset.id);if(!g||!confirm(`delete "${g.n}"?`))return;S.ess=S.ess.filter(x=>x!==g);touch()},
  gadd(){const g={id:uid(),n:'new group',items:[]};S.ess.push(g);touch();const n=$('#gn-'+g.id);if(n){n.focus();n.select();n.scrollIntoView({block:'center'})}},
  ereset(){if(!confirm('uncheck everything?'))return;S.ess.forEach(g=>g.items.forEach(i=>i.c=false));touch()},
+ pbg(el){S.pagebg[el.dataset.p]=el.dataset.c==='#ffffff'&&el.dataset.p!=='todo'?'':el.dataset.c;if(!S.pagebg[el.dataset.p])delete S.pagebg[el.dataset.p];touch()},
+ pbgx(el){delete S.pagebg[el.dataset.p];touch()},
+ todock(el){const t=S.todos.find(x=>x.id===el.dataset.id);if(t){t.c=!t.c;t.doneAt=t.c?Date.now():0;touch()}},
+ todox(el){S.todos=S.todos.filter(x=>x.id!==el.dataset.id);touch()},
+ tododuex(el){const t=S.todos.find(x=>x.id===el.dataset.id);if(t){t.due='';touch()}},
+ todoclr(){const n=S.todos.filter(t=>t.c).length;if(!confirm(`clear ${n} done?`))return;S.todos=S.todos.filter(t=>!t.c);touch()},
  auth(){doAuth()},
  authmode(){AUTHMODE=AUTHMODE==='up'?'in':'up';const e=$('#le').value;showLogin();$('#le').value=e},
 };
@@ -575,6 +637,7 @@ document.addEventListener('input',e=>{
  if(k==='q'){F[t.dataset.pg].q=t.value;render()}
  else if(k==='tip'){const x=S.tips.find(o=>o.id===t.dataset.id);if(x){x.t=t.value;touch(false)}}
  else if(k==='item'){const g=S.ess.find(o=>o.id===t.dataset.g),x=g&&g.items.find(o=>o.id===t.dataset.id);if(x){x.t=t.value;touch(false)}}
+ else if(k==='todo'){const x=S.todos.find(o=>o.id===t.dataset.id);if(x){x.t=t.value;touch(false)}}
  else if(k==='gname'){const g=S.ess.find(o=>o.id===t.dataset.id);if(g){g.n=t.value;touch(false)}}
 });
 document.addEventListener('keydown',e=>{
@@ -584,10 +647,14 @@ document.addEventListener('keydown',e=>{
  if(t.classList.contains('itx')){e.preventDefault();t.blur();return}
  const k=t.dataset.key;if(!k)return;const v=t.value.trim();if(!v)return;e.preventDefault();
  if(k==='tadd'){S.tips.unshift({id:uid(),cat:$('#tc').value,t:v,star:false});t.value='';touch()}
+ if(k==='todoadd'){S.todos.push({id:uid(),t:v,c:false,created:Date.now()});t.value='';touch()}
  if(k==='eadd'){const g=S.ess.find(o=>o.id===t.dataset.g);if(g){g.items.push({id:uid(),t:v,c:false});t.value='';touch()}}
 });
 document.addEventListener('change',async e=>{
  const t=e.target,k=t.dataset.ch;if(!k)return;
+ if(k==='pbgpick'){S.pagebg[t.dataset.p]=t.value;touch();return}
+ if(k==='todoplace'){const x=S.todos.find(o=>o.id===t.dataset.id);if(x){x.placeId=t.value;touch()}return}
+ if(k==='tododue'){const x=S.todos.find(o=>o.id===t.dataset.id);if(x){x.due=t.value;touch()}return}
  if(k==='pinfor'){if(!t.value)return;const [kind,id]=t.value.split(':');PINFOR={kind,id};render();return}
  if(k==='restore'){const f=t.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!confirm('replace everything with this backup?'))return;S=norm(d);MENU=false;touch();toast('restored')}catch(er){toast('that file isn\'t a backup')}return}
  if(k==='bphoto'){const f=t.files[0];if(!f)return;const [u]=await upMany([f]);if(!u)return;const p=t.dataset.p,b=S.banners[p]||{};delPhoto(b.photo);S.banners[p]={...b,photo:u};touch();return}
