@@ -181,6 +181,7 @@ select.search{flex:0 1 auto;min-width:0;appearance:none;-webkit-appearance:none;
 .mini.b{background:rgba(31,63,209,.12);color:var(--bt)}
 .mini.solid{background:#fff;color:#06120c}
 .mini.sg{background:var(--g);color:#fff}
+.beenbtn{padding:7px 12px}
 .stars{color:var(--g);letter-spacing:1px;font-size:14px}
 .empty{padding:70px 20px;text-align:center;color:var(--mute);font-size:14px;border:1px dashed var(--line);border-radius:24px}
 
@@ -428,7 +429,7 @@ PG.want=()=>{
  const l=all.filter(p=>(f.pri==='all'||p.priority===f.pri)&&match(p,f.q)).sort((a,b)=>(O[a.priority]??3)-(O[b.priority]??3)||(b.created||0)-(a.created||0));
  const tags=[`${all.length} places`,`${all.filter(p=>p.priority==='dream').length} dream`,`${all.filter(p=>p.priority==='soon').length} soon`,`${uniqCountries(all)} countries`];
  return banner(P('want'),tags)+`<div class="bar"><button class="btn" data-act="new" data-kind="place" data-st="want">+ add place</button>${chips('want','pri',['all','dream','soon','someday'])}<input class="search" id="q-want" placeholder="search" value="${esc(f.q)}" data-in="q" data-pg="want"></div>`+
- (l.length?`<div class="grid">${l.map(p=>`<div class="card" data-act="open" data-kind="place" data-id="${p.id}">${cover(p,`${p.priority?`<span class="mini solid">${p.priority}</span>`:'<span></span>'}${p.lat!=null?'<span class="mini solid">● pinned</span>':''}`)}<div class="cb"><div class="cm">${esc([p.country,p.bestTime].filter(Boolean).join(' · ')||'—')}</div>${p.why?`<div class="cx">${esc(p.why)}</div>`:''}<div class="crow">${p.budget?`<span class="mini b">${esc(p.budget)}</span>`:''}<button class="mini sg" data-act="beenit" data-id="${p.id}">been ✓</button></div></div></div>`).join('')}</div>`:empty());
+ (l.length?`<div class="grid">${l.map(p=>`<div class="card" data-act="open" data-kind="place" data-id="${p.id}">${cover(p,`${p.priority?`<span class="mini solid">${p.priority}</span>`:'<span></span>'}${p.lat!=null?'<span class="mini solid">● pinned</span>':''}`)}<div class="cb"><div class="cm">${esc([p.country,p.bestTime].filter(Boolean).join(' · ')||'—')}</div>${p.why?`<div class="cx">${esc(p.why)}</div>`:''}<div class="crow">${p.budget?`<span class="mini b">${esc(p.budget)}</span>`:''}<span class="sp" style="flex:1"></span><button class="mini sg beenbtn" data-act="beenit" data-id="${p.id}">mark been</button></div></div></div>`).join('')}</div>`:empty());
 };
 PG.been=()=>{
  const all=S.places.filter(p=>p.status==='been'),f=F.been;
@@ -537,11 +538,12 @@ const SF=[
  {k:'link',t:'text',l:'link',ph:'maps / instagram'},
  {k:'loc',t:'loc',l:'map pin'},
 ];
-function openEd(kind,id,preset){
+function openEd(kind,id,preset,over){
  const arr=kind==='place'?S.places:S.spots,src=id?arr.find(x=>x.id===id):null;
  if(id&&!src)return;
  const d=src?JSON.parse(JSON.stringify(src)):{id:uid(),created:Date.now(),photos:[],...(preset||{})};
  if(!Array.isArray(d.photos))d.photos=[];
+ if(over)Object.assign(d,over);
  ED={kind,d,isNew:!src,orig:[...d.photos],added:[]};MENU=false;
  renderEd();$('#modal').classList.add('on');$('#modal').scrollTop=0;document.body.style.overflow='hidden';
 }
@@ -591,7 +593,7 @@ const ACT={
  f(el){F[el.dataset.pg][el.dataset.k]=el.dataset.v;render()},
  new(el){const k=el.dataset.kind;openEd(k,null,k==='place'?{status:el.dataset.st||'want',priority:el.dataset.st==='been'?undefined:'someday'}:{status:'scouting',light:[]})},
  open(el){if(MAP)MAP.closePopup();openEd(el.dataset.kind,el.dataset.id)},
- beenit(el){const p=S.places.find(x=>x.id===el.dataset.id);if(!p)return;p.status='been';touch(false);openEd('place',p.id)},
+ beenit(el){const p=S.places.find(x=>x.id===el.dataset.id);if(!p)return;openEd('place',p.id,null,{status:'been'})},
  spotst(el){const s=S.spots.find(x=>x.id===el.dataset.id);if(!s)return;const o=['scouting','want','shot'];s.status=o[(o.indexOf(s.status)+1)%3];touch()},
  edx(){closeEd(false)},edsave(){if(!(ED.d.name||'').trim())return toast('add a name first');closeEd(true)},
  eddel(){if(!confirm('delete this?'))return;const e=ED,arr=e.kind==='place'?S.places:S.spots,i=arr.findIndex(x=>x.id===e.d.id);if(i>=0)arr.splice(i,1);[...new Set([...e.orig,...e.added,...e.d.photos])].forEach(delPhoto);if(e.kind==='place')S.spots.forEach(s=>{if(s.placeId===e.d.id)s.placeId=''});ED=null;$('#modal').classList.remove('on');$('#modal').innerHTML='';document.body.style.overflow='';touch()},
