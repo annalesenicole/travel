@@ -149,6 +149,32 @@ body.pgdark .tck.on{background:#fff;color:#064fb8}
 .tdh{display:flex;justify-content:space-between;align-items:center;margin:40px 0 4px;font:800 clamp(20px,3vw,28px) 'Inter Tight',sans-serif;letter-spacing:-.02em}
 .tdempty{font:800 clamp(24px,4.4vw,40px)/1.1 'Inter Tight',sans-serif;letter-spacing:-.02em;opacity:.55;padding:24px 0}
 
+/* density */
+.dens{display:flex;gap:4px;margin-left:auto}
+.dens .pill{padding:8px 11px;min-width:34px;justify-content:center}
+.grid.d-s{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.grid.d-s .cover .cn{font-size:22px}.grid.d-s .cx{display:none}.grid.d-s .cb{padding:9px 11px 11px}
+.grid.d-l{grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:18px}
+.grid.d-l .cover{aspect-ratio:16/10}.grid.d-l .cover .cn{font-size:44px}.grid.d-l .cx{-webkit-line-clamp:4}
+
+/* notes */
+.notes{display:grid;grid-template-columns:320px 1fr;gap:14px;align-items:start}
+.nlist{display:flex;flex-direction:column;gap:8px;max-height:72vh;overflow:auto}
+.nitem{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;box-shadow:var(--shadow)}
+.nitem.on{border-color:var(--ink);outline:1px solid var(--ink)}
+.nitem .nt{font-weight:700;font-size:15px}.nitem .nm{font-size:11px;color:var(--mute);font-weight:600}.nitem .np{font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.npin{color:var(--g);font-size:10px}
+.ned{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:14px 18px 10px;box-shadow:var(--shadow);min-height:60vh;display:flex;flex-direction:column}
+.ned.nempty{justify-content:center}
+.nbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.nbar [data-act=nback]{display:none}
+.nbar select.search{max-width:170px}
+.ntitle{border:0;background:none;outline:none;font:900 clamp(28px,4vw,40px)/1.05 'Inter Tight',sans-serif;letter-spacing:-.04em;padding:8px 0;color:var(--ink);text-transform:none;width:100%}
+.nbody{flex:1;border:0;background:none;outline:none;resize:none;font-size:16px;line-height:1.6;min-height:50vh;color:var(--ink);text-transform:none;width:100%}
+.nfoot{font-size:11px;color:var(--mute);font-weight:600;padding-top:6px;border-top:1px solid var(--line)}
+@media(max-width:760px){.notes{grid-template-columns:1fr}.notes.has .nlist{display:none}.notes:not(.has) .ned{display:none}.nbar [data-act=nback]{display:inline-flex}.nlist{max-height:none}}
+@media(max-width:600px){.grid.d-s{grid-template-columns:1fr 1fr 1fr;gap:8px}.grid.d-s .cover .cn{font-size:16px}.grid.d-s .cb{padding:7px 8px 9px}.grid.d-s .mini{font-size:10px;padding:4px 7px}.grid.d-l{grid-template-columns:1fr}.grid.d-l .cover .cn{font-size:34px}.grid.d-l .cx{display:-webkit-box}.dens{margin-left:0}}
+
 /* bars + pills */
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 14px}
 .pill{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;font-size:13px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center}
@@ -279,6 +305,7 @@ const $=s=>document.querySelector(s);
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let MODE='local',TOKEN=null,USER='',HEALTH=null,S=null,VIEW='home',MENU=false,BED=null,PINFOR=null,DIRTY=false,saveT=null,ED=null,STARTED=false,AUTHMODE='in',MAP=null,MAPVIEW=null,LP=null,lastPull=0;
+let NOTE=null,NQ='';
 let THEME=localStorage.getItem(THK)||'light';
 const F={want:{pri:'all',q:''},been:{cont:'all',q:''},spots:{st:'all',q:''},tips:{cat:'all'},map:{been:true,want:true,spots:true}};
 
@@ -290,6 +317,7 @@ const PAGES=[
  {id:'tips',n:'05',t:'tips',s:'matcha'},
  {id:'ess',n:'06',t:'essentials',s:'cyanotype'},
  {id:'todo',n:'07',t:'to do',s:'paper'},
+ {id:'notes',n:'08',t:'notes',s:'wing'},
 ];
 const P=id=>PAGES.find(p=>p.id===id);
 const TEX=[['earth',0],['topo',0],['redtree',0],['sea',0],['pine',0],['disco',0],['matcha',0],['daisies',0],['rock',0],['wing',1],['lily',1],['pineapple',1],['cyanotype',1],['static',0],['collage',0],['spiral',0],['crt',0],['redglobe',0],['chain',1],['liquid',1]];
@@ -342,8 +370,8 @@ const SEED_ESS=[
  ['carry-on comfort',['neck pillow','eye mask','water bottle (empty for security)','snacks','hoodie','pen for customs forms']],
  ['before i leave',['check in online','unplug + lock up','take out the trash','share itinerary with someone']],
 ];
-function seed(){return{v:1,updated:0,places:[],spots:[],tips:SEED_TIPS.map(([cat,t])=>({id:uid(),cat,t,star:false})),tipCats:[...TIPCATS],ess:SEED_ESS.map(([n,it])=>({id:uid(),n,items:it.map(t=>({id:uid(),t,c:false}))})),banners:{},todos:[],pagebg:{}}}
-function norm(d){const s=seed();if(!d||typeof d!=='object')return s;return{...s,...d,places:Array.isArray(d.places)?d.places:[],spots:Array.isArray(d.spots)?d.spots:[],tips:Array.isArray(d.tips)?d.tips:s.tips,tipCats:Array.isArray(d.tipCats)&&d.tipCats.length?d.tipCats:s.tipCats,ess:Array.isArray(d.ess)?d.ess:s.ess,banners:d.banners&&typeof d.banners==='object'?d.banners:{},todos:Array.isArray(d.todos)?d.todos:[],pagebg:d.pagebg&&typeof d.pagebg==='object'?d.pagebg:{}}}
+function seed(){return{v:1,updated:0,places:[],spots:[],tips:SEED_TIPS.map(([cat,t])=>({id:uid(),cat,t,star:false})),tipCats:[...TIPCATS],ess:SEED_ESS.map(([n,it])=>({id:uid(),n,items:it.map(t=>({id:uid(),t,c:false}))})),banners:{},todos:[],pagebg:{},notes:[],density:{}}}
+function norm(d){const s=seed();if(!d||typeof d!=='object')return s;return{...s,...d,places:Array.isArray(d.places)?d.places:[],spots:Array.isArray(d.spots)?d.spots:[],tips:Array.isArray(d.tips)?d.tips:s.tips,tipCats:Array.isArray(d.tipCats)&&d.tipCats.length?d.tipCats:s.tipCats,ess:Array.isArray(d.ess)?d.ess:s.ess,banners:d.banners&&typeof d.banners==='object'?d.banners:{},todos:Array.isArray(d.todos)?d.todos:[],pagebg:d.pagebg&&typeof d.pagebg==='object'?d.pagebg:{},notes:Array.isArray(d.notes)?d.notes:[],density:d.density&&typeof d.density==='object'?d.density:{}}}
 
 /* ---------- storage ---------- */
 const cacheKey=()=>MODE==='cloud'?KEY+':'+USER:KEY;
@@ -423,21 +451,23 @@ const chips=(pg,k,list,lab=x=>x)=>list.map(v=>`<button class="pill ${F[pg][k]===
 const uniqCountries=l=>new Set(l.map(p=>(p.country||'').trim().toLowerCase()).filter(Boolean)).size;
 const uniqConts=l=>new Set(l.map(p=>p.continent).filter(Boolean)).size;
 
+const dens=pg=>(S.density||{})[pg]||'m';
+const densBar=pg=>`<div class="dens">${[['s','small'],['m','medium'],['l','large']].map(([k,t])=>`<button class="pill ${dens(pg)===k?'on':''}" title="${t}" data-act="dens" data-pg="${pg}" data-v="${k}">${k}</button>`).join('')}</div>`;
 const PG={};
 PG.want=()=>{
  const all=S.places.filter(p=>p.status!=='been'),f=F.want,O={dream:0,soon:1,someday:2};
  const l=all.filter(p=>(f.pri==='all'||p.priority===f.pri)&&match(p,f.q)).sort((a,b)=>(O[a.priority]??3)-(O[b.priority]??3)||(b.created||0)-(a.created||0));
  const tags=[`${all.length} places`,`${all.filter(p=>p.priority==='dream').length} dream`,`${all.filter(p=>p.priority==='soon').length} soon`,`${uniqCountries(all)} countries`];
- return banner(P('want'),tags)+`<div class="bar"><button class="btn" data-act="new" data-kind="place" data-st="want">+ add place</button>${chips('want','pri',['all','dream','soon','someday'])}<input class="search" id="q-want" placeholder="search" value="${esc(f.q)}" data-in="q" data-pg="want"></div>`+
- (l.length?`<div class="grid">${l.map(p=>`<div class="card" data-act="open" data-kind="place" data-id="${p.id}">${cover(p,`${p.priority?`<span class="mini solid">${p.priority}</span>`:'<span></span>'}${p.lat!=null?'<span class="mini solid">● pinned</span>':''}`)}<div class="cb"><div class="cm">${esc([p.country,p.bestTime].filter(Boolean).join(' · ')||'—')}</div>${p.why?`<div class="cx">${esc(p.why)}</div>`:''}<div class="crow">${p.budget?`<span class="mini b">${esc(p.budget)}</span>`:''}<span class="sp" style="flex:1"></span><button class="mini sg beenbtn" data-act="beenit" data-id="${p.id}">mark been</button></div></div></div>`).join('')}</div>`:empty());
+ return banner(P('want'),tags)+`<div class="bar"><button class="btn" data-act="new" data-kind="place" data-st="want">+ add place</button>${chips('want','pri',['all','dream','soon','someday'])}<input class="search" id="q-want" placeholder="search" value="${esc(f.q)}" data-in="q" data-pg="want">${densBar('want')}</div>`+
+ (l.length?`<div class="grid d-${dens('want')}">${l.map(p=>`<div class="card" data-act="open" data-kind="place" data-id="${p.id}">${cover(p,`${p.priority?`<span class="mini solid">${p.priority}</span>`:'<span></span>'}${p.lat!=null?'<span class="mini solid">● pinned</span>':''}`)}<div class="cb"><div class="cm">${esc([p.country,p.bestTime].filter(Boolean).join(' · ')||'—')}</div>${p.why?`<div class="cx">${esc(p.why)}</div>`:''}<div class="crow">${p.budget?`<span class="mini b">${esc(p.budget)}</span>`:''}<span class="sp" style="flex:1"></span><button class="mini sg beenbtn" data-act="beenit" data-id="${p.id}">mark been</button></div></div></div>`).join('')}</div>`:empty());
 };
 PG.been=()=>{
  const all=S.places.filter(p=>p.status==='been'),f=F.been;
  const conts=CONT.filter(c=>all.some(p=>p.continent===c));if(f.cont!=='all'&&!conts.includes(f.cont))f.cont='all';
  const l=all.filter(p=>(f.cont==='all'||p.continent===f.cont)&&match(p,f.q)).sort((a,b)=>(b.created||0)-(a.created||0));
  const tags=[`${all.length} places`,`${uniqCountries(all)} countries`,`${uniqConts(all)} continents`];
- return banner(P('been'),tags)+`<div class="bar"><button class="btn g" data-act="new" data-kind="place" data-st="been">+ add place</button>${conts.length>1?chips('been','cont',['all',...conts]):''}<input class="search" id="q-been" placeholder="search" value="${esc(f.q)}" data-in="q" data-pg="been"></div>`+
- (l.length?`<div class="grid">${l.map(p=>`<div class="card" data-act="open" data-kind="place" data-id="${p.id}">${cover(p,`${p.when?`<span class="mini solid">${esc(p.when)}</span>`:'<span></span>'}${(p.photos||[]).length>1?`<span class="mini solid">${p.photos.length} photos</span>`:''}`)}<div class="cb"><div class="cm">${esc([p.country,p.withWho&&'with '+p.withWho].filter(Boolean).join(' · ')||'—')}</div>${stars(p.rating)}${p.faves?`<div class="cx">${esc(p.faves)}</div>`:''}<div class="crow">${p.again?`<span class="mini ${p.again==='yes'?'g':''}">go back: ${p.again}</span>`:''}${p.continent?`<span class="mini">${p.continent}</span>`:''}</div></div></div>`).join('')}</div>`:empty());
+ return banner(P('been'),tags)+`<div class="bar"><button class="btn g" data-act="new" data-kind="place" data-st="been">+ add place</button>${conts.length>1?chips('been','cont',['all',...conts]):''}<input class="search" id="q-been" placeholder="search" value="${esc(f.q)}" data-in="q" data-pg="been">${densBar('been')}</div>`+
+ (l.length?`<div class="grid d-${dens('been')}">${l.map(p=>`<div class="card" data-act="open" data-kind="place" data-id="${p.id}">${cover(p,`${p.when?`<span class="mini solid">${esc(p.when)}</span>`:'<span></span>'}${(p.photos||[]).length>1?`<span class="mini solid">${p.photos.length} photos</span>`:''}`)}<div class="cb"><div class="cm">${esc([p.country,p.withWho&&'with '+p.withWho].filter(Boolean).join(' · ')||'—')}</div>${stars(p.rating)}${p.faves?`<div class="cx">${esc(p.faves)}</div>`:''}<div class="crow">${p.again?`<span class="mini ${p.again==='yes'?'g':''}">go back: ${p.again}</span>`:''}${p.continent?`<span class="mini">${p.continent}</span>`:''}</div></div></div>`).join('')}</div>`:empty());
 };
 PG.map=()=>{
  const been=S.places.filter(p=>p.status==='been'),want=S.places.filter(p=>p.status!=='been');
@@ -485,6 +515,19 @@ PG.todo=()=>{
  return banner(P('todo'),[`${open.length} to do`,`${wk} this week`,`${done.length} done`])+`<div class="todo"><input class="tdadd" id="todo-add" placeholder="+ add a to do" data-key="todoadd" autocomplete="off">
  ${open.length?open.map(row).join(''):'<div class="tdempty">all clear</div>'}
  ${done.length?`<div class="tdh"><span>done</span><button class="pill" data-act="todoclr">clear done</button></div>${done.map(row).join('')}`:''}</div>`;
+};
+
+const noteTitle=n=>(n.title||'').trim()||((n.body||'').trim().split('\n')[0]||'').slice(0,60)||'untitled';
+const ago=t=>{if(!t)return'';const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'}).toLowerCase()};
+PG.notes=()=>{
+ const all=[...S.notes].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(b.updated||0)-(a.updated||0));
+ const q=NQ.toLowerCase(),l=all.filter(n=>!q||((n.title||'')+' '+(n.body||'')).toLowerCase().includes(q));
+ if(NOTE&&!S.notes.some(n=>n.id===NOTE))NOTE=null;
+ const n=S.notes.find(x=>x.id===NOTE);
+ const list=`<div class="nlist">${l.length?l.map(x=>{const pl=S.places.find(p=>p.id===x.placeId);return`<button class="nitem ${x.id===NOTE?'on':''}" data-act="nopen" data-id="${x.id}"><span class="nt">${x.pin?'<b class="npin">●</b> ':''}${esc(noteTitle(x))}</span><span class="nm">${ago(x.updated)}${pl?' · '+esc(pl.name):''}</span><span class="np">${esc((x.body||'').replace(/\s+/g,' ').slice(0,90))}</span></button>`}).join(''):`<div class="empty" style="padding:40px 10px">${q?'no matches':'no notes yet'}</div>`}</div>`;
+ const ed=n?`<div class="ned"><div class="nbar"><button class="pill" data-act="nback">← notes</button><span class="sp" style="flex:1"></span><button class="pill ${n.pin?'on':''}" data-act="npin" data-id="${n.id}">${n.pin?'pinned':'pin'}</button><select class="search" data-ch="nplace" data-id="${n.id}"><option value="">no trip</option>${S.places.map(p=>`<option value="${p.id}" ${p.id===n.placeId?'selected':''}>${esc(p.name||'untitled')}</option>`).join('')}</select><button class="btn danger" data-act="ndel" data-id="${n.id}">delete</button></div>
+ <input class="ntitle" id="nt-${n.id}" placeholder="title" value="${esc(n.title||'')}" data-in="ntitle" data-id="${n.id}"><textarea class="nbody" id="nb-${n.id}" placeholder="write…" data-in="nbody" data-id="${n.id}">${esc(n.body||'')}</textarea><div class="nfoot">edited ${ago(n.updated)}</div></div>`:`<div class="ned nempty"><div class="empty">pick a note or start a new one</div></div>`;
+ return banner(P('notes'),[`${S.notes.length} notes`,`${S.notes.filter(x=>x.pin).length} pinned`])+`<div class="bar"><button class="btn" data-act="nnew">+ new note</button><input class="search" id="q-notes" placeholder="search notes" value="${esc(NQ)}" data-in="nq"></div><div class="notes ${n?'has':''}">${list}${ed}</div>`;
 };
 
 /* ---------- map ---------- */
@@ -624,6 +667,12 @@ const ACT={
  todox(el){S.todos=S.todos.filter(x=>x.id!==el.dataset.id);touch()},
  tododuex(el){const t=S.todos.find(x=>x.id===el.dataset.id);if(t){t.due='';touch()}},
  todoclr(){const n=S.todos.filter(t=>t.c).length;if(!confirm(`clear ${n} done?`))return;S.todos=S.todos.filter(t=>!t.c);touch()},
+ dens(el){S.density[el.dataset.pg]=el.dataset.v;touch()},
+ nnew(){const n={id:uid(),title:'',body:'',pin:false,placeId:'',created:Date.now(),updated:Date.now()};S.notes.unshift(n);NOTE=n.id;touch();const t=$('#nt-'+n.id);if(t)t.focus()},
+ nopen(el){NOTE=el.dataset.id;render();if(innerWidth<760)scrollTo(0,$('.notes').offsetTop-70)},
+ nback(){NOTE=null;render()},
+ npin(el){const n=S.notes.find(x=>x.id===el.dataset.id);if(n){n.pin=!n.pin;touch()}},
+ ndel(el){if(!confirm('delete this note?'))return;S.notes=S.notes.filter(x=>x.id!==el.dataset.id);NOTE=null;touch()},
  auth(){doAuth()},
  authmode(){AUTHMODE=AUTHMODE==='up'?'in':'up';const e=$('#le').value;showLogin();$('#le').value=e},
 };
@@ -644,6 +693,8 @@ document.addEventListener('input',e=>{
  else if(k==='tip'){const x=S.tips.find(o=>o.id===t.dataset.id);if(x){x.t=t.value;touch(false)}}
  else if(k==='item'){const g=S.ess.find(o=>o.id===t.dataset.g),x=g&&g.items.find(o=>o.id===t.dataset.id);if(x){x.t=t.value;touch(false)}}
  else if(k==='todo'){const x=S.todos.find(o=>o.id===t.dataset.id);if(x){x.t=t.value;touch(false)}}
+ else if(k==='ntitle'||k==='nbody'){const x=S.notes.find(o=>o.id===t.dataset.id);if(x){x[k==='ntitle'?'title':'body']=t.value;x.updated=Date.now();touch(false);const it=document.querySelector(`.nitem[data-id="${x.id}"]`);if(it){it.querySelector('.nt').innerHTML=(x.pin?'<b class="npin">●</b> ':'')+esc(noteTitle(x));it.querySelector('.np').textContent=(x.body||'').replace(/\s+/g,' ').slice(0,90)}}}
+ else if(k==='nq'){NQ=t.value;render()}
  else if(k==='gname'){const g=S.ess.find(o=>o.id===t.dataset.id);if(g){g.n=t.value;touch(false)}}
 });
 document.addEventListener('keydown',e=>{
@@ -658,6 +709,7 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('change',async e=>{
  const t=e.target,k=t.dataset.ch;if(!k)return;
+ if(k==='nplace'){const x=S.notes.find(o=>o.id===t.dataset.id);if(x){x.placeId=t.value;x.updated=Date.now();touch()}return}
  if(k==='pbgpick'){S.pagebg[t.dataset.p]=t.value;touch();return}
  if(k==='todoplace'){const x=S.todos.find(o=>o.id===t.dataset.id);if(x){x.placeId=t.value;touch()}return}
  if(k==='tododue'){const x=S.todos.find(o=>o.id===t.dataset.id);if(x){x.due=t.value;touch()}return}
